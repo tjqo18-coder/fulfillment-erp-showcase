@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // System configuration
+    match /systemConfig/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    // Immutable audit logs
+    match /audit_logs/{document=**} {
+      allow read, create: if isSignedIn();
+      allow update, delete: if false;
+    }
+
+    // 2P fulfillment & open-market chunked datasets
+    match /coupang2pReports/{document=**} {
+      allow read, write: if isSignedIn();
+    }
+    match /openMarketReports/{document=**} {
+      allow read, write: if isSignedIn();
+    }
+    match /openMarketCategoryConfig/{document=**} {
+      allow read, write: if isSignedIn();
+    }
+    match /openMarketProductMappings/{document=**} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Core ERP namespace
+    match /artifacts/fulfillflow-erp-showcase/public/data/{collectionName}/{document=**} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}
